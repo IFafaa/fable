@@ -1,9 +1,9 @@
-export class WUserEntity {
-  id: string;
-  email: string;
-  name: string;
-  avatarUrl?: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt?: Date | null;
+export class WUser {
+  constructor(
+    public readonly id: string,
+    public email: string,
+    public name: string,
+    public avatarUrl: string | null,
+    public readonly createdAt: Date,
+  ) {}
 }

@@ -1,34 +1,61 @@
-import { Board as PrismaBoard } from "@prisma/client";
-import { WBoard } from "../domain/entities/wboard.entity";
+import { Injectable } from '@nestjs/common';
+import { Board as PrismaBoard } from '@prisma/client';
+import { v4 as uuidv4 } from 'uuid';
+import { PrismaService } from '../../../infra/database/prisma.service';
+import { WBoard } from '../domain/entities/wboard.entity';
+import { IWBoardRepository } from '../domain/interfaces/iwboard.repository.interface';
 
 class WBoardMapper {
-  static toDomain(raw: PrismaBoard): WBoard { throw new Error("Not implemented"); }
-  static toPersistence(entity: WBoard): Omit<PrismaBoard, "id" | "createdAt" | "updatedAt" | "deletedAt"> { throw new Error("Not implemented"); }
+  static toDomain(raw: PrismaBoard): WBoard {
+    return new WBoard(
+      raw.id,
+      raw.projectId,
+      raw.name,
+      raw.description,
+      raw.viewType,
+      raw.createdAt,
+      raw.updatedAt,
+      raw.deletedAt,
+    );
+  }
 }
-
-import { Injectable } from '@nestjs/common';
-import { WBoardEntity } from '../domain/entities/wboard.entity';
-import { IWBoardRepository } from '../domain/interfaces/iwboard.repository.interface';
 
 @Injectable()
 export class WBoardPrismaRepository implements IWBoardRepository {
-  async findById(_id: string): Promise<WBoardEntity | null> {
-    throw new Error('Not implemented');
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findById(id: string): Promise<WBoard | null> {
+    const row = await this.prisma.board.findFirst({ where: { id, deletedAt: null } });
+    return row ? WBoardMapper.toDomain(row) : null;
   }
 
-  async findAll(_projectId: string): Promise<WBoardEntity[]> {
-    throw new Error('Not implemented');
+  async findByProjectId(projectId: string): Promise<WBoard[]> {
+    const rows = await this.prisma.board.findMany({ where: { projectId, deletedAt: null } });
+    return rows.map(WBoardMapper.toDomain);
   }
 
-  async create(_data: Omit<WBoardEntity, 'id' | 'createdAt' | 'updatedAt'>): Promise<WBoardEntity> {
-    throw new Error('Not implemented');
+  async create(data: Omit<WBoard, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'isDeleted'>): Promise<WBoard> {
+    const row = await this.prisma.board.create({
+      data: {
+        id: uuidv4(),
+        projectId: data.projectId,
+        name: data.name,
+        description: data.description,
+        viewType: data.viewType ?? 'KANBAN',
+      },
+    });
+    return WBoardMapper.toDomain(row);
   }
 
-  async update(_id: string, _data: Partial<WBoardEntity>): Promise<WBoardEntity> {
-    throw new Error('Not implemented');
+  async update(id: string, data: Partial<Pick<WBoard, 'name' | 'description' | 'viewType' | 'updatedAt'>>): Promise<WBoard> {
+    const row = await this.prisma.board.update({
+      where: { id },
+      data: { ...data, updatedAt: new Date() },
+    });
+    return WBoardMapper.toDomain(row);
   }
 
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async softDelete(id: string): Promise<void> {
+    await this.prisma.board.update({ where: { id }, data: { deletedAt: new Date() } });
   }
 }

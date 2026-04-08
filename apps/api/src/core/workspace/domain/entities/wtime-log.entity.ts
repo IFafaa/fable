@@ -1,11 +1,13 @@
-export class WTimeLogEntity {
-  id: string;
-  taskId: string;
-  userId: string;
-  minutes: number;
-  loggedAt: Date;
-  notes?: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt?: Date | null;
+export class WTimeLog {
+  constructor(
+    public readonly id: string,
+    public taskId: string,
+    public userId: string,
+    public minutes: number,
+    public loggedAt: Date,
+    public notes: string | null,
+    public readonly createdAt: Date,
+    public updatedAt: Date,
+    public deletedAt: Date | null,
+  ) {}
 }

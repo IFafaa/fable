@@ -42,7 +42,7 @@ export class AUserPrismaRepository implements IAUserRepository {
     return user ? AUserMapper.toDomain(user) : null;
   }
 
-  async create(data: Omit<AUser, "id" | "createdAt" | "updatedAt" | "deletedAt">): Promise<AUser> {
+  async create(data: Omit<AUser, "id" | "createdAt" | "updatedAt" | "deletedAt" | "isDeleted">): Promise<AUser> {
     const user = await this.prisma.user.create({
       data: {
         email: data.email,

@@ -1,19 +1,46 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { CreateColumnUseCase } from '../use-cases/column/create-column.use-case';
+import { ReorderColumnUseCase } from '../use-cases/column/reorder-column.use-case';
+import { DeleteColumnUseCase } from '../use-cases/column/delete-column.use-case';
+import { CreateColumnDto } from '../dtos/create-column.dto';
+import { ReorderColumnDto } from '../dtos/reorder-column.dto';
+import { IWColumnRepository } from '../domain/interfaces/iwcolumn.repository.interface';
+import { Inject } from '@nestjs/common';
 
+@UseGuards(JwtAuthGuard)
 @Controller('columns')
 export class WColumnController {
-  @Get()
-  async findAll() {}
+  constructor(
+    private readonly createColumnUseCase: CreateColumnUseCase,
+    private readonly reorderColumnUseCase: ReorderColumnUseCase,
+    private readonly deleteColumnUseCase: DeleteColumnUseCase,
+    @Inject('IWColumnRepository')
+    private readonly columnRepo: IWColumnRepository,
+  ) {}
 
-  @Get(':id')
-  async findOne(@Param('id') _id: string) {}
+  @Get()
+  async findAll(@Query('boardId') boardId: string) {
+    return this.columnRepo.findByBoardId(boardId);
+  }
 
   @Post()
-  async create(@Body() _body: unknown) {}
+  async create(@Body() dto: CreateColumnDto) {
+    return this.createColumnUseCase.execute(dto);
+  }
 
-  @Put(':id')
-  async update(@Param('id') _id: string, @Body() _body: unknown) {}
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() dto: Partial<CreateColumnDto>) {
+    return this.columnRepo.update(id, dto);
+  }
 
   @Delete(':id')
-  async remove(@Param('id') _id: string) {}
+  async remove(@Param('id') id: string) {
+    return this.deleteColumnUseCase.execute(id);
+  }
+
+  @Post('reorder')
+  async reorder(@Body() dto: ReorderColumnDto) {
+    return this.reorderColumnUseCase.execute(dto);
+  }
 }

@@ -1,19 +1,41 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { CreateProjectUseCase } from '../use-cases/project/create-project.use-case';
+import { UpdateProjectUseCase } from '../use-cases/project/update-project.use-case';
+import { DeleteProjectUseCase } from '../use-cases/project/delete-project.use-case';
+import { CreateProjectDto } from '../dtos/create-project.dto';
+import { UpdateProjectDto } from '../dtos/update-project.dto';
+import { IWProjectRepository } from '../domain/interfaces/iwproject.repository.interface';
+import { Inject } from '@nestjs/common';
 
+@UseGuards(JwtAuthGuard)
 @Controller('projects')
 export class WProjectController {
-  @Get()
-  async findAll() {}
+  constructor(
+    private readonly createProjectUseCase: CreateProjectUseCase,
+    private readonly updateProjectUseCase: UpdateProjectUseCase,
+    private readonly deleteProjectUseCase: DeleteProjectUseCase,
+    @Inject('IWProjectRepository')
+    private readonly projectRepo: IWProjectRepository,
+  ) {}
 
-  @Get(':id')
-  async findOne(@Param('id') _id: string) {}
+  @Get()
+  async findAll(@Query('workspaceId') workspaceId: string) {
+    return this.projectRepo.findByWorkspaceId(workspaceId);
+  }
 
   @Post()
-  async create(@Body() _body: unknown) {}
+  async create(@Body() dto: CreateProjectDto) {
+    return this.createProjectUseCase.execute(dto);
+  }
 
-  @Put(':id')
-  async update(@Param('id') _id: string, @Body() _body: unknown) {}
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() dto: UpdateProjectDto) {
+    return this.updateProjectUseCase.execute(id, dto);
+  }
 
   @Delete(':id')
-  async remove(@Param('id') _id: string) {}
+  async remove(@Param('id') id: string) {
+    return this.deleteProjectUseCase.execute(id);
+  }
 }

@@ -1,9 +1,12 @@
-export class WWorkspaceEntity {
-  id: string;
-  name: string;
-  slug: string;
-  ownerId: string;
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt?: Date | null;
+export class WWorkspace {
+  constructor(
+    public readonly id: string,
+    public name: string,
+    public slug: string,
+    public ownerId: string,
+    public readonly createdAt: Date,
+    public updatedAt: Date,
+    public deletedAt: Date | null,
+  ) {}
+  isDeleted() { return this.deletedAt !== null; }
 }

@@ -1,9 +1,9 @@
-import { WColumnEntity } from '../entities/wcolumn.entity';
+import { WColumn } from '../entities/wcolumn.entity';
 
 export interface IWColumnRepository {
-  findById(id: string): Promise<WColumnEntity | null>;
-  findAll(boardId: string): Promise<WColumnEntity[]>;
-  create(data: Omit<WColumnEntity, 'id' | 'createdAt' | 'updatedAt'>): Promise<WColumnEntity>;
-  update(id: string, data: Partial<WColumnEntity>): Promise<WColumnEntity>;
-  delete(id: string): Promise<void>;
+  findById(id: string): Promise<WColumn | null>;
+  findByBoardId(boardId: string): Promise<WColumn[]>;
+  create(data: Omit<WColumn, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'isDeleted'>): Promise<WColumn>;
+  update(id: string, data: Partial<Pick<WColumn, 'name' | 'color' | 'position' | 'updatedAt'>>): Promise<WColumn>;
+  softDelete(id: string): Promise<void>;
 }

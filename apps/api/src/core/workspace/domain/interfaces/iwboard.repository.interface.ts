@@ -1,9 +1,9 @@
-import { WBoardEntity } from '../entities/wboard.entity';
+import { WBoard } from '../entities/wboard.entity';
 
 export interface IWBoardRepository {
-  findById(id: string): Promise<WBoardEntity | null>;
-  findAll(projectId: string): Promise<WBoardEntity[]>;
-  create(data: Omit<WBoardEntity, 'id' | 'createdAt' | 'updatedAt'>): Promise<WBoardEntity>;
-  update(id: string, data: Partial<WBoardEntity>): Promise<WBoardEntity>;
-  delete(id: string): Promise<void>;
+  findById(id: string): Promise<WBoard | null>;
+  findByProjectId(projectId: string): Promise<WBoard[]>;
+  create(data: Omit<WBoard, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'isDeleted'>): Promise<WBoard>;
+  update(id: string, data: Partial<Pick<WBoard, 'name' | 'description' | 'viewType' | 'updatedAt'>>): Promise<WBoard>;
+  softDelete(id: string): Promise<void>;
 }

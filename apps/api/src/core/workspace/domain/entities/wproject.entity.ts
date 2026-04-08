@@ -1,10 +1,13 @@
-export class WProjectEntity {
-  id: string;
-  workspaceId: string;
-  name: string;
-  description?: string | null;
-  color?: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt?: Date | null;
+export class WProject {
+  constructor(
+    public readonly id: string,
+    public workspaceId: string,
+    public name: string,
+    public description: string | null,
+    public color: string | null,
+    public readonly createdAt: Date,
+    public updatedAt: Date,
+    public deletedAt: Date | null,
+  ) {}
+  isDeleted() { return this.deletedAt !== null; }
 }

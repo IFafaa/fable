@@ -1,10 +1,13 @@
-export class WBoardEntity {
-  id: string;
-  projectId: string;
-  name: string;
-  description?: string | null;
-  viewType: string;
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt?: Date | null;
+export class WBoard {
+  constructor(
+    public readonly id: string,
+    public projectId: string,
+    public name: string,
+    public description: string | null,
+    public viewType: string,
+    public readonly createdAt: Date,
+    public updatedAt: Date,
+    public deletedAt: Date | null,
+  ) {}
+  isDeleted() { return this.deletedAt !== null; }
 }

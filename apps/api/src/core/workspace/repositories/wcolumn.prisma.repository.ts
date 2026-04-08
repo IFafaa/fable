@@ -1,34 +1,64 @@
-import { Column as PrismaColumn } from "@prisma/client";
-import { WColumn } from "../domain/entities/wcolumn.entity";
+import { Injectable } from '@nestjs/common';
+import { Column as PrismaColumn } from '@prisma/client';
+import { v4 as uuidv4 } from 'uuid';
+import { PrismaService } from '../../../infra/database/prisma.service';
+import { WColumn } from '../domain/entities/wcolumn.entity';
+import { IWColumnRepository } from '../domain/interfaces/iwcolumn.repository.interface';
 
 class WColumnMapper {
-  static toDomain(raw: PrismaColumn): WColumn { throw new Error("Not implemented"); }
-  static toPersistence(entity: WColumn): Omit<PrismaColumn, "id" | "createdAt" | "updatedAt" | "deletedAt"> { throw new Error("Not implemented"); }
+  static toDomain(raw: PrismaColumn): WColumn {
+    return new WColumn(
+      raw.id,
+      raw.boardId,
+      raw.name,
+      raw.color,
+      raw.position,
+      raw.createdAt,
+      raw.updatedAt,
+      raw.deletedAt,
+    );
+  }
 }
-
-import { Injectable } from '@nestjs/common';
-import { WColumnEntity } from '../domain/entities/wcolumn.entity';
-import { IWColumnRepository } from '../domain/interfaces/iwcolumn.repository.interface';
 
 @Injectable()
 export class WColumnPrismaRepository implements IWColumnRepository {
-  async findById(_id: string): Promise<WColumnEntity | null> {
-    throw new Error('Not implemented');
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findById(id: string): Promise<WColumn | null> {
+    const row = await this.prisma.column.findFirst({ where: { id, deletedAt: null } });
+    return row ? WColumnMapper.toDomain(row) : null;
   }
 
-  async findAll(_boardId: string): Promise<WColumnEntity[]> {
-    throw new Error('Not implemented');
+  async findByBoardId(boardId: string): Promise<WColumn[]> {
+    const rows = await this.prisma.column.findMany({
+      where: { boardId, deletedAt: null },
+      orderBy: { position: 'asc' },
+    });
+    return rows.map(WColumnMapper.toDomain);
   }
 
-  async create(_data: Omit<WColumnEntity, 'id' | 'createdAt' | 'updatedAt'>): Promise<WColumnEntity> {
-    throw new Error('Not implemented');
+  async create(data: Omit<WColumn, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'isDeleted'>): Promise<WColumn> {
+    const row = await this.prisma.column.create({
+      data: {
+        id: uuidv4(),
+        boardId: data.boardId,
+        name: data.name,
+        color: data.color,
+        position: data.position ?? 0,
+      },
+    });
+    return WColumnMapper.toDomain(row);
   }
 
-  async update(_id: string, _data: Partial<WColumnEntity>): Promise<WColumnEntity> {
-    throw new Error('Not implemented');
+  async update(id: string, data: Partial<Pick<WColumn, 'name' | 'color' | 'position' | 'updatedAt'>>): Promise<WColumn> {
+    const row = await this.prisma.column.update({
+      where: { id },
+      data: { ...data, updatedAt: new Date() },
+    });
+    return WColumnMapper.toDomain(row);
   }
 
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async softDelete(id: string): Promise<void> {
+    await this.prisma.column.update({ where: { id }, data: { deletedAt: new Date() } });
   }
 }
