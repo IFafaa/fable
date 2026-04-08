@@ -1,41 +1,64 @@
+import { Injectable } from "@nestjs/common";
 import { User as PrismaUser } from "@prisma/client";
+import { PrismaService } from "../../../infra/database/prisma.service";
 import { AUser } from "../domain/entities/auser.entity";
+import { IAUserRepository } from "../domain/interfaces/iauser.repository.interface";
 
 class AUserMapper {
   static toDomain(raw: PrismaUser): AUser {
-    // TODO: implement mapping from Prisma model to domain entity
-    throw new Error("Not implemented");
+    return new AUser(
+      raw.id,
+      raw.email,
+      raw.name,
+      raw.passwordHash,
+      raw.avatarUrl,
+      raw.createdAt,
+      raw.updatedAt,
+      raw.deletedAt,
+    );
   }
 
-  static toPersistence(entity: AUser): Omit<PrismaUser, "id" | "createdAt" | "updatedAt" | "deletedAt"> {
-    // TODO: implement mapping from domain entity to Prisma input
-    throw new Error("Not implemented");
+  static toPersistence(entity: AUser) {
+    return {
+      email: entity.email,
+      name: entity.name,
+      passwordHash: entity.passwordHash,
+      avatarUrl: entity.avatarUrl,
+    };
   }
 }
 
-import { Injectable } from '@nestjs/common';
-import { AUserEntity } from '../domain/entities/auser.entity';
-import { IAUserRepository } from '../domain/interfaces/iauser.repository.interface';
-
 @Injectable()
 export class AUserPrismaRepository implements IAUserRepository {
-  async findById(_id: string): Promise<AUserEntity | null> {
-    throw new Error('Not implemented');
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findById(id: string): Promise<AUser | null> {
+    const user = await this.prisma.user.findUnique({ where: { id, deletedAt: null } });
+    return user ? AUserMapper.toDomain(user) : null;
   }
 
-  async findByEmail(_email: string): Promise<AUserEntity | null> {
-    throw new Error('Not implemented');
+  async findByEmail(email: string): Promise<AUser | null> {
+    const user = await this.prisma.user.findFirst({ where: { email, deletedAt: null } });
+    return user ? AUserMapper.toDomain(user) : null;
   }
 
-  async create(_data: Omit<AUserEntity, 'id' | 'createdAt' | 'updatedAt'>): Promise<AUserEntity> {
-    throw new Error('Not implemented');
+  async create(data: Omit<AUser, "id" | "createdAt" | "updatedAt" | "deletedAt">): Promise<AUser> {
+    const user = await this.prisma.user.create({
+      data: {
+        email: data.email,
+        name: data.name,
+        passwordHash: data.passwordHash,
+        avatarUrl: data.avatarUrl,
+      },
+    });
+    return AUserMapper.toDomain(user);
   }
 
-  async update(_id: string, _data: Partial<AUserEntity>): Promise<AUserEntity> {
-    throw new Error('Not implemented');
-  }
-
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async save(entity: AUser): Promise<AUser> {
+    const user = await this.prisma.user.update({
+      where: { id: entity.id },
+      data: AUserMapper.toPersistence(entity),
+    });
+    return AUserMapper.toDomain(user);
   }
 }

@@ -1,9 +1,8 @@
-import { AUserEntity } from '../entities/auser.entity';
+import { AUser } from "../entities/auser.entity";
 
 export interface IAUserRepository {
-  findById(id: string): Promise<AUserEntity | null>;
-  findByEmail(email: string): Promise<AUserEntity | null>;
-  create(data: Omit<AUserEntity, 'id' | 'createdAt' | 'updatedAt'>): Promise<AUserEntity>;
-  update(id: string, data: Partial<AUserEntity>): Promise<AUserEntity>;
-  delete(id: string): Promise<void>;
+  findById(id: string): Promise<AUser | null>;
+  findByEmail(email: string): Promise<AUser | null>;
+  create(user: Omit<AUser, "id" | "createdAt" | "updatedAt" | "deletedAt">): Promise<AUser>;
+  save(user: AUser): Promise<AUser>;
 }

@@ -1,5 +1,9 @@
+import { Injectable } from "@nestjs/common";
+
+@Injectable()
 export class RefreshTokenUseCase {
-  async execute(_input: { refreshToken: string }): Promise<{ accessToken: string }> {
-    throw new Error('Not implemented');
+  async execute(_dto: any) {
+    // TODO: implement refresh token logic
+    throw new Error("Not implemented");
   }
 }

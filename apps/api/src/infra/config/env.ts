@@ -4,7 +4,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(1),
   JWT_REFRESH_SECRET: z.string().min(1),
-  PORT: z.coerce.number().default(3000),
+  PORT: z.coerce.number().default(3847),
 });
 
 export type Env = z.infer<typeof envSchema>;
