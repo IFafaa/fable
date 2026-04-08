@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { LoadingState, EmptyState, ErrorState } from '../../shared/components/ui/page-state.component';
+import { Skeleton } from '../../shared/components/ui/skeleton.component';
 
 export default function ProjectPage() {
   const { workspaceId = '' } = useParams<{ workspaceId: string }>();
@@ -81,7 +82,10 @@ export default function ProjectPage() {
       </div>
 
       {isLoading ? (
-        <LoadingState title="Carregando projetos" description="Buscando os projetos do workspace." />
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>
+          <Skeleton className="h-80 w-full" />
+        </div>
       ) : error ? (
         <ErrorState description="Falhei ao carregar os projetos." onAction={() => refetch()} />
       ) : projects.length === 0 ? (

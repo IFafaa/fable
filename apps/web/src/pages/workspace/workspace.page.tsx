@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LoadingState, EmptyState, ErrorState } from '../../shared/components/ui/page-state.component';
+import { Skeleton } from '../../shared/components/ui/skeleton.component';
 
 export default function WorkspacePage() {
   const navigate = useNavigate();
@@ -55,7 +56,19 @@ export default function WorkspacePage() {
       </div>
 
       {isLoading ? (
-        <LoadingState title="Carregando workspaces" description="Buscando seus espaços de trabalho." />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-4 w-24" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-4 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : error ? (
         <ErrorState description="Falhei ao carregar os workspaces." onAction={() => refetch()} />
       ) : workspaces.length === 0 ? (

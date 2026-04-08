@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LoadingState, EmptyState, ErrorState } from '../../shared/components/ui/page-state.component';
+import { Skeleton } from '../../shared/components/ui/skeleton.component';
 
 export default function BoardPage() {
   const { boardId = '' } = useParams<{ boardId: string }>();
@@ -114,7 +115,12 @@ export default function BoardPage() {
       </div>
 
       {isLoading ? (
-        <LoadingState title="Carregando board" description="Buscando colunas e tarefas." />
+        <div className="space-y-4">
+          <Skeleton className="h-24 w-full" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-72 w-full" />)}
+          </div>
+        </div>
       ) : hasError ? (
         <ErrorState description="Falhei ao carregar este board." onAction={() => {
           refetchColumns();
