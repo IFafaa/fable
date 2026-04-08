@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { PrismaService } from '../../../infra/database/prisma.service';
 
@@ -7,6 +8,8 @@ class RestoreEntityDto {
   id: string;
 }
 
+@ApiTags("trash")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('trash')
 export class WTrashController {

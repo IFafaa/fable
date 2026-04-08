@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { AUser } from '../../auth/domain/entities/auser.entity';
@@ -27,6 +28,8 @@ import { IWTaskLinkRepository } from '../domain/interfaces/iwtask-link.repositor
 import { IWTimeLogRepository } from '../domain/interfaces/iwtime-log.repository.interface';
 import { IWActivityLogRepository } from '../domain/interfaces/iwactivity-log.repository.interface';
 
+@ApiTags("tasks")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('tasks')
 export class WTaskController {

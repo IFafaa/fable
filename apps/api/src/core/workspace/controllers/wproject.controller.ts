@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { CreateProjectUseCase } from '../use-cases/project/create-project.use-case';
 import { UpdateProjectUseCase } from '../use-cases/project/update-project.use-case';
@@ -8,6 +9,8 @@ import { UpdateProjectDto } from '../dtos/update-project.dto';
 import { IWProjectRepository } from '../domain/interfaces/iwproject.repository.interface';
 import { Inject } from '@nestjs/common';
 
+@ApiTags("projects")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
 export class WProjectController {

@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { CreateColumnUseCase } from '../use-cases/column/create-column.use-case';
 import { ReorderColumnUseCase } from '../use-cases/column/reorder-column.use-case';
@@ -8,6 +9,8 @@ import { ReorderColumnDto } from '../dtos/reorder-column.dto';
 import { IWColumnRepository } from '../domain/interfaces/iwcolumn.repository.interface';
 import { Inject } from '@nestjs/common';
 
+@ApiTags("columns")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('columns')
 export class WColumnController {

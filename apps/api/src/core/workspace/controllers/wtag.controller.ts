@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { CreateTagUseCase } from '../use-cases/tag/create-tag.use-case';
 import { UpdateTagUseCase } from '../use-cases/tag/update-tag.use-case';
@@ -10,6 +11,8 @@ import { Inject } from '@nestjs/common';
 import { CreateTagDto } from '../dtos/create-tag.dto';
 import { UpdateTagDto } from '../dtos/update-tag.dto';
 
+@ApiTags("tags")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('tags')
 export class WTagController {

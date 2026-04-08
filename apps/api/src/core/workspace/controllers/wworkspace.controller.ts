@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { AUser } from '../../auth/domain/entities/auser.entity';
@@ -10,6 +11,8 @@ import { UpdateWorkspaceDto } from '../dtos/update-workspace.dto';
 import { IWWorkspaceRepository } from '../domain/interfaces/iwworkspace.repository.interface';
 import { Inject } from '@nestjs/common';
 
+@ApiTags("workspaces")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('workspaces')
 export class WWorkspaceController {

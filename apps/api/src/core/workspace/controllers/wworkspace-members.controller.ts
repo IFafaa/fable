@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { AddMemberUseCase } from '../use-cases/member/add-member.use-case';
 import { UpdateMemberRoleUseCase } from '../use-cases/member/update-member-role.use-case';
@@ -7,6 +8,8 @@ import { AddMemberDto } from '../dtos/add-member.dto';
 import { UpdateMemberRoleDto } from '../dtos/update-member-role.dto';
 import { PrismaService } from '../../../infra/database/prisma.service';
 
+@ApiTags("workspace-members")
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('workspaces/:workspaceId/members')
 export class WWorkspaceMembersController {
