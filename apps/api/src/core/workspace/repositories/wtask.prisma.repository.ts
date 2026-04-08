@@ -1,3 +1,11 @@
+import { Task as PrismaTask } from "@prisma/client";
+import { WTask } from "../domain/entities/wtask.entity";
+
+class WTaskMapper {
+  static toDomain(raw: PrismaTask): WTask { throw new Error("Not implemented"); }
+  static toPersistence(entity: WTask): Omit<PrismaTask, "id" | "createdAt" | "updatedAt" | "deletedAt"> { throw new Error("Not implemented"); }
+}
+
 import { Injectable } from '@nestjs/common';
 import { WTaskEntity } from '../domain/entities/wtask.entity';
 import { IWTaskRepository } from '../domain/interfaces/iwtask.repository.interface';

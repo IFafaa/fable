@@ -1,3 +1,11 @@
+import { Project as PrismaProject } from "@prisma/client";
+import { WProject } from "../domain/entities/wproject.entity";
+
+class WProjectMapper {
+  static toDomain(raw: PrismaProject): WProject { throw new Error("Not implemented"); }
+  static toPersistence(entity: WProject): Omit<PrismaProject, "id" | "createdAt" | "updatedAt" | "deletedAt"> { throw new Error("Not implemented"); }
+}
+
 import { Injectable } from '@nestjs/common';
 import { WProjectEntity } from '../domain/entities/wproject.entity';
 import { IWProjectRepository } from '../domain/interfaces/iwproject.repository.interface';

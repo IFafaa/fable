@@ -1,3 +1,11 @@
+import { Workspace as PrismaWorkspace } from "@prisma/client";
+import { WWorkspace } from "../domain/entities/wworkspace.entity";
+
+class WWorkspaceMapper {
+  static toDomain(raw: PrismaWorkspace): WWorkspace { throw new Error("Not implemented"); }
+  static toPersistence(entity: WWorkspace): Omit<PrismaWorkspace, "id" | "createdAt" | "updatedAt" | "deletedAt"> { throw new Error("Not implemented"); }
+}
+
 import { Injectable } from '@nestjs/common';
 import { WWorkspaceEntity } from '../domain/entities/wworkspace.entity';
 import { IWWorkspaceRepository } from '../domain/interfaces/iwworkspace.repository.interface';

@@ -1,3 +1,11 @@
+import { User as PrismaUser } from "@prisma/client";
+import { WUser } from "../domain/entities/wuser.entity";
+
+class WUserMapper {
+  static toDomain(raw: PrismaUser): WUser { throw new Error("Not implemented"); }
+  static toPersistence(entity: WUser): Omit<PrismaUser, "id" | "createdAt" | "updatedAt" | "deletedAt"> { throw new Error("Not implemented"); }
+}
+
 import { Injectable } from '@nestjs/common';
 import { WUserEntity } from '../domain/entities/wuser.entity';
 import { IWUserRepository } from '../domain/interfaces/iwuser.repository.interface';
