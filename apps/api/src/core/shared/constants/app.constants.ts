@@ -1,0 +1,6 @@
+export const APP_CONSTANTS = {
+  DEFAULT_PAGE_SIZE: 20,
+  MAX_PAGE_SIZE: 100,
+  JWT_EXPIRY: '15m',
+  JWT_REFRESH_EXPIRY: '7d',
+} as const;

@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  workspaceMembers WorkspaceMember[]
+  assignedTasks    Task[]            @relation("TaskAssignee")
+  createdTasks     Task[]            @relation("TaskCreator")
+  timeLogs         TimeLog[]
+  activityLogs     ActivityLog[]
+  refreshTokens    RefreshToken[]
+}
+
+model Workspace {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  members  WorkspaceMember[]
+  projects Project[]
+  tags     Tag[]
+}
+
+model WorkspaceMember {
+  userId      String
+  workspaceId String
+  role        String   @default("MEMBER")
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@id([userId, workspaceId])
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  workspaceId String
+  name        String
+  description String?
+  color       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  boards    Board[]
+}
+
+model Board {
+  id          String   @id @default(uuid())
+  projectId   String
+  name        String
+  description String?
+  viewType    String   @default("KANBAN")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  project Project  @relation(fields: [projectId], references: [id])
+  columns Column[]
+  tasks   Task[]
+}
+
+model Column {
+  id        String   @id @default(uuid())
+  boardId   String
+  name      String
+  color     String?
+  position  Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  board Board  @relation(fields: [boardId], references: [id])
+  tasks Task[]
+}
+
+model Task {
+  id             String   @id @default(uuid())
+  boardId        String
+  columnId       String
+  title          String
+  description    String?
+  priority       String   @default("MEDIUM")
+  type           String   @default("TASK")
+  storyPoints    Int?
+  dueDate        DateTime?
+  position       Float    @default(0)
+  assigneeId     String?
+  createdById    String
+  estimatedHours Float?
+  recurrence     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  board      Board         @relation(fields: [boardId], references: [id])
+  column     Column        @relation(fields: [columnId], references: [id])
+  assignee   User?         @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdBy  User          @relation("TaskCreator", fields: [createdById], references: [id])
+  tags       TaskTag[]
+  checklists TaskChecklist[]
+  links      TaskLink[]
+  timeLogs   TimeLog[]
+  activityLogs ActivityLog[]
+  dependsOn  TaskDependency[] @relation("DependentTask")
+  blockedBy  TaskDependency[] @relation("BlockingTask")
+}
+
+model TaskDependency {
+  taskId      String
+  dependsOnId String
+
+  task      Task @relation("DependentTask", fields: [taskId], references: [id])
+  dependsOn Task @relation("BlockingTask", fields: [dependsOnId], references: [id])
+
+  @@id([taskId, dependsOnId])
+}
+
+model Tag {
+  id          String   @id @default(uuid())
+  workspaceId String
+  name        String
+  color       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  tasks     TaskTag[]
+}
+
+model TaskTag {
+  taskId String
+  tagId  String
+
+  task Task @relation(fields: [taskId], references: [id])
+  tag  Tag  @relation(fields: [tagId], references: [id])
+
+  @@id([taskId, tagId])
+}
+
+model TaskChecklist {
+  id        String   @id @default(uuid())
+  taskId    String
+  title     String
+  completed Boolean  @default(false)
+  position  Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id])
+}
+
+model TaskLink {
+  id        String   @id @default(uuid())
+  taskId    String
+  url       String
+  label     String?
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id])
+}
+
+model TimeLog {
+  id        String   @id @default(uuid())
+  taskId    String
+  userId    String
+  minutes   Int
+  loggedAt  DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  task Task @relation(fields: [taskId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  entityType String
+  entityId   String
+  userId     String
+  action     String
+  diff       String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  task Task? @relation(fields: [entityId], references: [id])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
