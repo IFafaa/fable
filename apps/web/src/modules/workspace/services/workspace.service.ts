@@ -1,7 +1,9 @@
-import { HttpClient } from "../../../shared/services/http.client";
+import { http } from '../../../shared/services/http.client';
+import { Workspace, CreateWorkspacePayload, UpdateWorkspacePayload } from '../types';
 
-export class WorkspaceService {
-  constructor(private readonly http: HttpClient) {}
-
-  // TODO: implement methods
-}
+export const workspaceService = {
+  getAll: () => http.get<Workspace[]>('/workspaces'),
+  create: (data: CreateWorkspacePayload) => http.post<Workspace>('/workspaces', data),
+  update: (id: string, data: UpdateWorkspacePayload) => http.patch<Workspace>(`/workspaces/${id}`, data),
+  remove: (id: string) => http.delete<void>(`/workspaces/${id}`),
+};

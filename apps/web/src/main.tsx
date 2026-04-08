@@ -6,6 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import LoginPage from "./pages/auth/login.page";
 import RegisterPage from "./pages/auth/register.page";
 import WorkspacePage from "./pages/workspace/workspace.page";
+import ProjectPage from "./pages/project/project.page";
+import BoardPage from "./pages/board/board.page";
+import { AppLayout } from "./shared/components/layout/app-layout.component";
 
 const queryClient = new QueryClient();
 
@@ -21,14 +24,19 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <Routes>
           <Route path="/auth/login" element={<LoginPage />} />
           <Route path="/auth/register" element={<RegisterPage />} />
+
           <Route
-            path="/workspace"
             element={
               <PrivateRoute>
-                <WorkspacePage />
+                <AppLayout />
               </PrivateRoute>
             }
-          />
+          >
+            <Route path="/workspace" element={<WorkspacePage />} />
+            <Route path="/workspace/:workspaceId/projects" element={<ProjectPage />} />
+            <Route path="/workspace/:workspaceId/board/:boardId" element={<BoardPage />} />
+          </Route>
+
           <Route path="/" element={<Navigate to="/auth/login" />} />
         </Routes>
       </BrowserRouter>

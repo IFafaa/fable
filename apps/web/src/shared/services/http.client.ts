@@ -20,6 +20,9 @@ export class HttpClient {
   put<T>(url: string, data?: unknown) {
     return httpClient.put<T>(url, data).then((r) => r.data);
   }
+  patch<T>(url: string, data?: unknown) {
+    return httpClient.patch<T>(url, data).then((r) => r.data);
+  }
   delete<T>(url: string) {
     return httpClient.delete<T>(url).then((r) => r.data);
   }
