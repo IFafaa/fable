@@ -8,6 +8,7 @@ import RegisterPage from "./pages/auth/register.page";
 import WorkspacePage from "./pages/workspace/workspace.page";
 import ProjectPage from "./pages/project/project.page";
 import BoardPage from "./pages/board/board.page";
+import MembersPage from "./pages/workspace/members.page";
 import { AppLayout } from "./shared/components/layout/app-layout.component";
 
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             <Route path="/workspace" element={<WorkspacePage />} />
             <Route path="/workspace/:workspaceId/projects" element={<ProjectPage />} />
             <Route path="/workspace/:workspaceId/board/:boardId" element={<BoardPage />} />
+            <Route path="/workspace/:workspaceId/members" element={<MembersPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/auth/login" />} />
