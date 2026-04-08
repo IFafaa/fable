@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { CreateTaskPayload } from '../types';
 import { Column } from '../../board/types';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 
 interface Props {
   boardId: string;
@@ -33,54 +36,54 @@ export function TaskForm({ boardId, defaultColumnId, columns, onSubmit, onClose 
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">New Task</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
-        </div>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Nova tarefa</DialogTitle>
+          <DialogDescription>Preencha os dados principais da tarefa.</DialogDescription>
+        </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-            <input
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Título</label>
+            <Input
               value={title}
-              onChange={e => setTitle(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={(e) => setTitle(e.target.value)}
               placeholder="Task title"
               required
+              autoFocus
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Descrição</label>
             <textarea
               value={description}
-              onChange={e => setDescription(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={(e) => setDescription(e.target.value)}
+              className="min-h-24 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               rows={3}
-              placeholder="Optional description"
+              placeholder="Descrição opcional"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Column</label>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Coluna</label>
               <select
                 value={columnId}
-                onChange={e => setColumnId(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onChange={(e) => setColumnId(e.target.value)}
+                className="h-8 w-full rounded-lg border border-input bg-background px-3 text-sm"
               >
-                {columns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {columns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Prioridade</label>
               <select
                 value={priority}
-                onChange={e => setPriority(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onChange={(e) => setPriority(e.target.value)}
+                className="h-8 w-full rounded-lg border border-input bg-background px-3 text-sm"
               >
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
@@ -89,12 +92,12 @@ export function TaskForm({ boardId, defaultColumnId, columns, onSubmit, onClose 
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Tipo</label>
               <select
                 value={type}
-                onChange={e => setType(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onChange={(e) => setType(e.target.value)}
+                className="h-8 w-full rounded-lg border border-input bg-background px-3 text-sm"
               >
                 <option value="TASK">Task</option>
                 <option value="BUG">Bug</option>
@@ -103,34 +106,18 @@ export function TaskForm({ boardId, defaultColumnId, columns, onSubmit, onClose 
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={e => setDueDate(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Due date</label>
+              <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-            >
-              Create Task
-            </button>
-          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+            <Button type="submit">Criar tarefa</Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

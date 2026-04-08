@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { checklistService, ChecklistItem } from '../services/checklist.service';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 
 interface Props {
   taskId: string;
@@ -39,58 +42,41 @@ export function TaskChecklist({ taskId }: Props) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-semibold text-gray-700">Checklist</h4>
-        <span className="text-xs text-gray-500">{completed}/{total}</span>
+        <h4 className="text-sm font-semibold">Checklist</h4>
+        <span className="text-xs text-muted-foreground">{completed}/{total}</span>
       </div>
 
-      {total > 0 && (
-        <div className="w-full bg-gray-100 rounded-full h-1.5">
-          <div
-            className="bg-green-500 h-1.5 rounded-full transition-all"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      )}
+      {total > 0 && <Progress value={progress} />}
 
-      <ul className="space-y-1">
+      <ul className="space-y-2">
         {items.map((item: ChecklistItem) => (
-          <li key={item.id} className="flex items-center gap-2 group">
+          <li key={item.id} className="flex items-center gap-2 rounded-lg border p-2">
             <input
               type="checkbox"
               checked={item.completed}
               onChange={() => toggleItem.mutate(item.id)}
               className="rounded"
             />
-            <span className={`flex-1 text-sm ${item.completed ? 'line-through text-gray-400' : 'text-gray-700'}`}>
+            <span className={`flex-1 text-sm ${item.completed ? 'text-muted-foreground line-through' : ''}`}>
               {item.title}
             </span>
-            <button
-              onClick={() => deleteItem.mutate(item.id)}
-              className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 text-xs"
-            >
-              &times;
-            </button>
+            <Button variant="ghost" size="sm" onClick={() => deleteItem.mutate(item.id)}>
+              Remover
+            </Button>
           </li>
         ))}
       </ul>
 
       <div className="flex gap-2">
-        <input
+        <Input
           value={newTitle}
-          onChange={e => setNewTitle(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && handleAdd()}
-          placeholder="Add item..."
-          className="flex-1 text-sm px-2 py-1 border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-300"
+          onChange={(e) => setNewTitle(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+          placeholder="Adicionar item"
         />
-        <button
-          onClick={handleAdd}
-          disabled={!newTitle.trim() || addItem.isPending}
-          className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 disabled:opacity-50"
-        >
-          Add
-        </button>
+        <Button onClick={handleAdd} disabled={!newTitle.trim() || addItem.isPending}>Adicionar</Button>
       </div>
     </div>
   );
