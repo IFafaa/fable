@@ -5,7 +5,8 @@
   "main": ".webpack/main",
   "scripts": {
     "start": "electron-forge start",
-    "build": "electron-forge make",
+    "build": "tsc -p tsconfig.json",
+    "package": "electron-forge make",
     "dev": "electron-forge start",
     "lint": "eslint src --ext .ts,.tsx"
   },

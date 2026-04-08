@@ -1,3 +1,3 @@
 export class CreateChecklistItemDto {
-  title: string;
+  title!: string;
 }

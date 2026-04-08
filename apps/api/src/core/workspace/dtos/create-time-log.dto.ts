@@ -1,5 +1,5 @@
 export class CreateTimeLogDto {
-  minutes: number;
+  minutes!: number;
   notes?: string;
   loggedAt?: string;
 }

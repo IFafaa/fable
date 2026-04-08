@@ -1,4 +1,4 @@
 export class AddLinkDto {
-  url: string;
+  url!: string;
   label?: string;
 }

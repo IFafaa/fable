@@ -1,4 +1,4 @@
 export class AddMemberDto {
-  email: string;
+  email!: string;
   role?: string;
 }

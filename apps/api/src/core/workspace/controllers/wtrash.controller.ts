@@ -4,8 +4,8 @@ import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { PrismaService } from '../../../infra/database/prisma.service';
 
 class RestoreEntityDto {
-  type: 'task' | 'board' | 'project';
-  id: string;
+  type!: 'task' | 'board' | 'project';
+  id!: string;
 }
 
 @ApiTags("trash")

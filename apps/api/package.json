@@ -6,7 +6,8 @@
     "build": "tsc -p tsconfig.json",
     "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
     "lint": "eslint src --ext .ts",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "test": "jest --config jest.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",
@@ -33,11 +34,14 @@
   "devDependencies": {
     "@fable/tsconfig": "*",
     "@types/bcrypt": "^5.0.2",
+    "@types/jest": "^29.5.14",
     "@types/node": "^20.0.0",
     "@types/passport-jwt": "^4.0.0",
     "@types/passport-local": "^1.0.38",
     "@types/uuid": "^10.0.0",
+    "jest": "^29.7.0",
     "prisma": "^5.0.0",
+    "ts-jest": "^29.2.5",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.0.0"
   }

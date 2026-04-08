@@ -1,5 +1,5 @@
 export class CreateTagDto {
-  workspaceId: string;
-  name: string;
+  workspaceId!: string;
+  name!: string;
   color?: string;
 }
