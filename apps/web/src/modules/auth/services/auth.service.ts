@@ -1,7 +1,14 @@
-import { HttpClient } from "../../../shared/services/http.client";
+import { http } from "../../../shared/services/http.client";
+import { AuthResponse, LoginPayload, RegisterPayload } from "../types";
 
 export class AuthService {
-  constructor(private readonly http: HttpClient) {}
+  login(payload: LoginPayload): Promise<AuthResponse> {
+    return http.post<AuthResponse>("/auth/login", payload);
+  }
 
-  // TODO: implement methods
+  register(payload: RegisterPayload): Promise<AuthResponse> {
+    return http.post<AuthResponse>("/auth/register", payload);
+  }
 }
+
+export const authService = new AuthService();
