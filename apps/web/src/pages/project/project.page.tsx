@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { FolderPlus, LayoutTemplate } from 'lucide-react';
 import { useProjects, useCreateProject } from '../../modules/project/hooks';
 import { useBoards, useCreateBoard } from '../../modules/board/hooks';
 import { useProjectStore } from '../../modules/project/stores/project.store';
 import { useBoardStore } from '../../modules/board/stores/board.store';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { LoadingState, EmptyState, ErrorState } from '../../shared/components/ui/page-state.component';
 
 export default function ProjectPage() {
   const { workspaceId = '' } = useParams<{ workspaceId: string }>();
@@ -11,11 +19,11 @@ export default function ProjectPage() {
   const { setCurrentProjectId } = useProjectStore();
   const { setCurrentBoardId } = useBoardStore();
 
-  const { data: projects = [], isLoading } = useProjects(workspaceId);
+  const { data: projects = [], isLoading, error, refetch } = useProjects(workspaceId);
   const createProject = useCreateProject();
 
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const { data: boards = [] } = useBoards(selectedProjectId ?? '');
+  const { data: boards = [], isLoading: boardsLoading } = useBoards(selectedProjectId ?? '');
   const createBoard = useCreateBoard();
 
   const [showProjectForm, setShowProjectForm] = useState(false);
@@ -26,113 +34,159 @@ export default function ProjectPage() {
   function handleCreateProject(e: React.FormEvent) {
     e.preventDefault();
     if (!projectName.trim()) return;
-    createProject.mutate({ workspaceId, name: projectName.trim() }, {
-      onSuccess: (proj) => {
-        setSelectedProjectId(proj.id);
-        setCurrentProjectId(proj.id);
-        setShowProjectForm(false);
-        setProjectName('');
+    createProject.mutate(
+      { workspaceId, name: projectName.trim() },
+      {
+        onSuccess: (proj) => {
+          toast.success('Projeto criado');
+          setSelectedProjectId(proj.id);
+          setCurrentProjectId(proj.id);
+          setShowProjectForm(false);
+          setProjectName('');
+        },
+        onError: () => toast.error('Não consegui criar o projeto'),
       },
-    });
+    );
   }
 
   function handleCreateBoard(e: React.FormEvent) {
     e.preventDefault();
     if (!boardName.trim() || !selectedProjectId) return;
-    createBoard.mutate({ projectId: selectedProjectId, name: boardName.trim() }, {
-      onSuccess: (board) => {
-        setCurrentBoardId(board.id);
-        navigate(`/workspace/${workspaceId}/board/${board.id}`);
+    createBoard.mutate(
+      { projectId: selectedProjectId, name: boardName.trim() },
+      {
+        onSuccess: (board) => {
+          toast.success('Board criado');
+          setCurrentBoardId(board.id);
+          setShowBoardForm(false);
+          setBoardName('');
+          navigate(`/workspace/${workspaceId}/board/${board.id}`);
+        },
+        onError: () => toast.error('Não consegui criar o board'),
       },
-    });
+    );
   }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Projects</h1>
-        <button onClick={() => setShowProjectForm(true)} className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">
-          New Project
-        </button>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Projetos</h1>
+          <p className="text-sm text-muted-foreground">Escolha um projeto e abra seus boards.</p>
+        </div>
+        <Button onClick={() => setShowProjectForm(true)}>
+          <FolderPlus className="size-4" />
+          Novo projeto
+        </Button>
       </div>
 
-      {showProjectForm && (
-        <form onSubmit={handleCreateProject} className="mb-6 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-          <input
-            value={projectName}
-            onChange={e => setProjectName(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            placeholder="Project name"
-            autoFocus
-          />
-          <div className="flex gap-2">
-            <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700" disabled={createProject.isPending}>
-              {createProject.isPending ? 'Creating...' : 'Create'}
-            </button>
-            <button type="button" onClick={() => setShowProjectForm(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
-          </div>
-        </form>
-      )}
-
       {isLoading ? (
-        <div className="text-gray-400">Loading...</div>
+        <LoadingState title="Carregando projetos" description="Buscando os projetos do workspace." />
+      ) : error ? (
+        <ErrorState description="Falhei ao carregar os projetos." onAction={() => refetch()} />
+      ) : projects.length === 0 ? (
+        <EmptyState
+          title="Nenhum projeto neste workspace"
+          description="Crie um projeto para começar a organizar boards e tarefas."
+          actionLabel="Criar projeto"
+          onAction={() => setShowProjectForm(true)}
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {projects.map(proj => (
-            <div
-              key={proj.id}
-              className={`bg-white rounded-xl p-4 shadow-sm border-2 cursor-pointer transition-all ${selectedProjectId === proj.id ? 'border-indigo-500' : 'border-transparent hover:shadow-md'}`}
-              onClick={() => { setSelectedProjectId(proj.id); setCurrentProjectId(proj.id); }}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                {proj.color && <span className="w-3 h-3 rounded-full" style={{ backgroundColor: proj.color }} />}
-                <span className="font-semibold text-gray-800">{proj.name}</span>
-              </div>
-              {proj.description && <p className="text-sm text-gray-500">{proj.description}</p>}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {selectedProjectId && (
-        <div className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-700">Boards</h2>
-            <button onClick={() => setShowBoardForm(true)} className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">
-              New Board
-            </button>
-          </div>
-
-          {showBoardForm && (
-            <form onSubmit={handleCreateBoard} className="mb-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-              <input
-                value={boardName}
-                onChange={e => setBoardName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="Board name"
-                autoFocus
-              />
-              <div className="flex gap-2">
-                <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Create</button>
-                <button type="button" onClick={() => setShowBoardForm(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
-              </div>
-            </form>
-          )}
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {boards.map(board => (
-              <div
-                key={board.id}
-                onClick={() => { setCurrentBoardId(board.id); navigate(`/workspace/${workspaceId}/board/${board.id}`); }}
-                className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 cursor-pointer hover:shadow-md"
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-4">
+            {projects.map((proj) => (
+              <Card
+                key={proj.id}
+                className={`cursor-pointer transition hover:ring-2 hover:ring-primary/20 ${selectedProjectId === proj.id ? 'ring-2 ring-primary/30' : ''}`}
+                onClick={() => {
+                  setSelectedProjectId(proj.id);
+                  setCurrentProjectId(proj.id);
+                }}
               >
-                <div className="font-semibold text-gray-800">{board.name}</div>
-                <div className="text-xs text-gray-400 mt-1">{board.viewType}</div>
-              </div>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    {proj.name}
+                    {proj.color && <span className="size-3 rounded-full border" style={{ backgroundColor: proj.color }} />}
+                  </CardTitle>
+                  <CardDescription>{proj.description || 'Sem descrição'}</CardDescription>
+                </CardHeader>
+              </Card>
             ))}
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-2">
+                <span>Boards</span>
+                {selectedProjectId && (
+                  <Button size="sm" onClick={() => setShowBoardForm(true)}>
+                    <LayoutTemplate className="size-4" />
+                    Novo board
+                  </Button>
+                )}
+              </CardTitle>
+              <CardDescription>
+                {selectedProjectId ? 'Boards do projeto selecionado.' : 'Selecione um projeto para ver os boards.'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {!selectedProjectId ? (
+                <EmptyState title="Nenhum projeto selecionado" description="Escolha um projeto na coluna ao lado." />
+              ) : boardsLoading ? (
+                <LoadingState title="Carregando boards" description="Buscando boards do projeto." />
+              ) : boards.length === 0 ? (
+                <EmptyState title="Sem boards ainda" description="Crie o primeiro board deste projeto." actionLabel="Criar board" onAction={() => setShowBoardForm(true)} />
+              ) : (
+                boards.map((board) => (
+                  <Card key={board.id} size="sm" className="cursor-pointer transition hover:ring-2 hover:ring-primary/20" onClick={() => {
+                    setCurrentBoardId(board.id);
+                    navigate(`/workspace/${workspaceId}/board/${board.id}`);
+                  }}>
+                    <CardHeader>
+                      <CardTitle className="flex items-center justify-between gap-2">
+                        <span>{board.name}</span>
+                        <Badge variant="outline">{board.viewType}</Badge>
+                      </CardTitle>
+                    </CardHeader>
+                  </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
         </div>
       )}
+
+      <Dialog open={showProjectForm} onOpenChange={setShowProjectForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo projeto</DialogTitle>
+            <DialogDescription>Crie um projeto dentro do workspace atual.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreateProject} className="space-y-4">
+            <Input value={projectName} onChange={(e) => setProjectName(e.target.value)} placeholder="Nome do projeto" autoFocus />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowProjectForm(false)}>Cancelar</Button>
+              <Button type="submit" disabled={createProject.isPending}>{createProject.isPending ? 'Criando...' : 'Criar'}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showBoardForm} onOpenChange={setShowBoardForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo board</DialogTitle>
+            <DialogDescription>Crie um board para o projeto selecionado.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreateBoard} className="space-y-4">
+            <Input value={boardName} onChange={(e) => setBoardName(e.target.value)} placeholder="Nome do board" autoFocus />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowBoardForm(false)}>Cancelar</Button>
+              <Button type="submit" disabled={createBoard.isPending}>{createBoard.isPending ? 'Criando...' : 'Criar'}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

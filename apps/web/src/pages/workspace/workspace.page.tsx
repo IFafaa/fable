@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Plus } from 'lucide-react';
 import { useWorkspaces, useCreateWorkspace } from '../../modules/workspace/hooks';
 import { useWorkspaceStore } from '../../modules/workspace/stores/workspace.store';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { LoadingState, EmptyState, ErrorState } from '../../shared/components/ui/page-state.component';
 
 export default function WorkspacePage() {
   const navigate = useNavigate();
-  const { data: workspaces = [], isLoading } = useWorkspaces();
+  const { data: workspaces = [], isLoading, error, refetch } = useWorkspaces();
   const createWorkspace = useCreateWorkspace();
   const { setCurrentWorkspaceId } = useWorkspaceStore();
   const [showForm, setShowForm] = useState(false);
@@ -14,14 +21,19 @@ export default function WorkspacePage() {
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    createWorkspace.mutate({ name: name.trim() }, {
-      onSuccess: (ws) => {
-        setCurrentWorkspaceId(ws.id);
-        setShowForm(false);
-        setName('');
-        navigate(`/workspace/${ws.id}/projects`);
+    createWorkspace.mutate(
+      { name: name.trim() },
+      {
+        onSuccess: (ws) => {
+          toast.success('Workspace criado');
+          setCurrentWorkspaceId(ws.id);
+          setShowForm(false);
+          setName('');
+          navigate(`/workspace/${ws.id}/projects`);
+        },
+        onError: () => toast.error('Não consegui criar o workspace'),
       },
-    });
+    );
   }
 
   function handleSelect(id: string) {
@@ -30,58 +42,69 @@ export default function WorkspacePage() {
   }
 
   return (
-    <div className="p-8 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Workspaces</h1>
-        <button
-          onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700"
-        >
-          New Workspace
-        </button>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Workspaces</h1>
+          <p className="text-sm text-muted-foreground">Organize seus times, projetos e boards.</p>
+        </div>
+        <Button onClick={() => setShowForm(true)}>
+          <Plus className="size-4" />
+          Novo workspace
+        </Button>
       </div>
 
-      {showForm && (
-        <form onSubmit={handleCreate} className="mb-6 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-          <input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            placeholder="Workspace name"
-            autoFocus
-          />
-          <div className="flex gap-2">
-            <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700" disabled={createWorkspace.isPending}>
-              {createWorkspace.isPending ? 'Creating...' : 'Create'}
-            </button>
-            <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
       {isLoading ? (
-        <div className="text-gray-400">Loading...</div>
+        <LoadingState title="Carregando workspaces" description="Buscando seus espaços de trabalho." />
+      ) : error ? (
+        <ErrorState description="Falhei ao carregar os workspaces." onAction={() => refetch()} />
       ) : workspaces.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <p className="text-lg mb-2">No workspaces yet</p>
-          <p className="text-sm">Create your first workspace to get started</p>
-        </div>
+        <EmptyState
+          title="Nenhum workspace ainda"
+          description="Crie seu primeiro workspace para começar a organizar os projetos."
+          actionLabel="Criar workspace"
+          onAction={() => setShowForm(true)}
+        />
       ) : (
-        <div className="space-y-3">
-          {workspaces.map(ws => (
-            <div
-              key={ws.id}
-              onClick={() => handleSelect(ws.id)}
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition-shadow"
-            >
-              <div className="font-semibold text-gray-800">{ws.name}</div>
-              <div className="text-xs text-gray-400 mt-1">{ws.slug}</div>
-            </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {workspaces.map((ws) => (
+            <Card key={ws.id} className="cursor-pointer transition hover:ring-2 hover:ring-primary/20" onClick={() => handleSelect(ws.id)}>
+              <CardHeader>
+                <CardTitle>{ws.name}</CardTitle>
+                <CardDescription>{ws.slug}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">Abrir projetos e boards deste workspace.</p>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
+
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo workspace</DialogTitle>
+            <DialogDescription>Crie um espaço para agrupar projetos e boards.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-4">
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nome do workspace"
+              autoFocus
+            />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={createWorkspace.isPending}>
+                {createWorkspace.isPending ? 'Criando...' : 'Criar'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
